@@ -1,203 +1,94 @@
-# NotJar 🚀
-### The Open-Source, Self-Hosted User Behavior Analytics Tool
+<p align="center"><img src="assets/banner.svg" width="100%" alt="NotJar: open source, self-hosted session replay and web analytics" /></p>
 
-NotJar is a powerful, fully open-source alternative to Hotjar, designed for developers and privacy-conscious teams. It allows you to monitor user behavior on your own servers, giving you full control over your data.
+# NotJar: Open Source, Self-Hosted Hotjar Alternative
 
----
+NotJar records how people use your website and lets you replay their sessions. You host it yourself, so visitor data stays on your own servers.
 
-## ✨ Key Features
+[Live demo](https://not-jar.vercel.app) | [Quick start](#quick-start-with-docker) | [Add the tracker](#add-the-tracker-to-your-site)
 
-### 🕵️‍♂️ Session Recording & Replay
-- **Pixel-Perfect Replays**: Watch exactly what your users see, including mouse movements, clicks, and scrolls.
-- **Event Timeline**: A chronological log of every interaction within a session.
-- **Privacy Controls**: Automatically masks sensitive data fields.
+## Features
 
-### 🔥 Heatmaps (Coming Soon)
-- **Click Heatmaps**: See where users are clicking most.
-- **Scroll Heatmaps**: Understand how far down users are scrolling.
-- **Move Heatmaps**: Track user attention through mouse movement.
+- **Session replay:** watch mouse movement, clicks, scrolling and page changes
+- **Event timeline:** every interaction in a session, in order
+- **Multiple websites:** run several projects from one dashboard
+- **Lightweight tracker:** one plain JavaScript file with no dependencies
+- **Single-page app support:** picks up URL changes without a page reload
+- **Cookieless:** uses browser storage instead of cookies
+- **Heatmaps:** planned
 
-### 🛠 Project Management
-- **Multi-Tenant System**: Manage multiple websites/projects from a single dashboard.
-- **Dynamic Script Generation**: Each project gets a unique, lightweight tracking snippet.
-- **Geographic Data**: Insights into where your users are coming from (Country/City).
+### What the tracker records
 
-### 🚀 Self-Hosted & Privacy First
-- **Full Data Ownership**: Your data stays on your infrastructure.
-- **GDPR Friendly**: Easy IP anonymization and cookie-less tracking options.
-- **No Hidden Costs**: No monthly fees or recording limits.
+Pointer position, clicks, scroll depth, page URLs, referrer, screen size and browser user agent. For clicks it also stores the element's tag, id, class and the first 50 characters of its text. It doesn't record keystrokes. The server stores visitor IP addresses, so tell your visitors and check your local privacy rules.
 
----
+## Tech stack
 
-## 🏗 Tech Stack
+Next.js, Tailwind CSS, Node.js, Express, TypeScript, PostgreSQL, Prisma and Docker.
 
-- **Backend**: [Node.js](https://nodejs.org/) with [Express](https://expressjs.com/) and [TypeScript](https://www.typescriptlang.org/).
-- **Database**: [PostgreSQL](https://www.postgresql.org/) with [Prisma ORM](https://www.prisma.io/).
-- **Frontend**: [Next.js 15](https://nextjs.org/) with [Tailwind CSS](https://tailwindcss.com/).
-- **Containerization**: [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/).
-- **Icons**: [Lucide React](https://lucide.dev/).
+## Quick start with Docker
 
----
-
-<img width="1588" height="433" alt="image" src="https://github.com/user-attachments/assets/06e08dbd-bc5d-424e-aee8-ba0d3680dc5a" />
-
-
-## � Quick Start (Docker)
-
-Get up and running in less than 2 minutes:
+You need Docker and Docker Compose.
 
 ```bash
-# 1. Clone and enter
 git clone https://github.com/sentu1993/NotJar.git
 cd NotJar
-
-# 2. Setup Env
 cp .env.example .env
-
-# 3. Launch
 docker-compose up -d --build
-
-# 4. Init Database
-docker-compose exec api npx prisma migrate dev --name init
-```
-Access the dashboard at `http://localhost:3000`
-
----
-
-## � Detailed Installation Guide
-
-### 1. Prerequisites
-Ensure you have the following installed on your machine:
-- **Docker** (v20.10.0 or higher)
-- **Docker Compose** (v2.0.0 or higher)
-- **Git**
-
-### 2. Clone the Repository
-```bash
-git clone https://github.com/your-username/notjar.git
-cd notjar
-```
-
-### 3. Environment Configuration
-Create a `.env` file from the example:
-```bash
-cp .env.example .env
-```
-*Note: For production, make sure to change the `JWT_SECRET` and database credentials in `.env` and `docker-compose.yml`.*
-
-### 4. One-Click Launch
-Start all services using Docker Compose:
-```bash
-docker-compose up -d --build
-```
-This command will:
-1. Spin up a **PostgreSQL** database.
-2. Start the **Express API** (Backend) on port `5000`.
-3. Start the **Next.js Dashboard** (Frontend) on port `3000`.
-
-### 5. Database Initialization
-Once the containers are running, run the Prisma migrations:
-```bash
 docker-compose exec api npx prisma migrate dev --name init
 ```
 
----
+Open the dashboard at `http://localhost:3000`. The API runs on port `5000`.
 
-## 🖥️ Manual Installation (Without Docker)
+Before you deploy, change `JWT_SECRET` and the database password in `.env` and `docker-compose.yml`. NotJar is at an early stage, so keep the dashboard on a private network or behind your own login.
 
-If you prefer not to use Docker, follow these steps:
+## Add the tracker to your site
 
-### 1. Backend Setup
-```bash
-cd backend
-npm install
-cp .env.example .env # Update with your DB credentials
-npx prisma migrate dev
-npm run dev
-```
-
-### 2. Frontend Setup
-```bash
-cd frontend
-npm install
-cp .env.example .env # Update NEXT_PUBLIC_API_URL
-npm run dev
-```
-
----
-
-## 🚀 Getting Started Steps
-
-### Step 1: Create an Account
-Navigate to `http://localhost:3000/register` and create your admin account.
-
-### Step 2: Add a Project
-In your dashboard, click **"Add Project"**. Provide a name (e.g., "My Blog") and the domain where you'll install the script (e.g., `myblog.com`).
-
-### Step 3: Install the Tracker
-Copy the generated tracking script from the project settings page. Paste it into the `<head>` section of your target website:
+Create a project in the dashboard, then paste its script into the `<head>` of your website:
 
 ```html
 <script>
   (function(n,o,t,j,a,r){
     n.NotJarId=j; a=o.getElementsByTagName('head')[0];
     r=o.createElement('script'); r.async=1;
-    r.src='http://your-server-ip:5000/tracker.js?id='+j;
+    r.src='http://your-server:5000/tracker.js?id='+j;
     a.appendChild(r);
-  })(window,document);
+  })(window,document,0,'YOUR_PROJECT_ID');
 </script>
 ```
 
-### Step 4: Monitor Behavior
-Open your website in a new tab, move around, and click some buttons. Go back to the NotJar dashboard, click on your project, and you'll see your session appear under **"Recent Sessions"**. Click **"Replay"** to watch the magic!
+Visit your site, click around, then open the project in NotJar and choose **Replay**.
 
----
-
-## 📂 Project Structure
-
-```text
-notjar/
-├── backend/          # Express API & Prisma Schema
-├── frontend/         # Next.js Dashboard UI
-├── tracker/          # Vanilla JS tracking script
-├── docker-compose.yml # Docker orchestration
-└── .env.example      # Template for environment variables
-```
-
----
-
-## � How to Push Changes to Your Repository
-
-To save your changes and push them to your own GitHub:
+## Run without Docker
 
 ```bash
-# 1. Stage your changes
-git add .
+# API
+cd backend
+npm install
+cp ../.env.example .env
+npx prisma migrate dev
+npm run dev
 
-# 2. Commit your changes
-git commit -m "feat: updated installation instructions"
-
-# 3. Push to GitHub
-git push origin main
+# Dashboard, in a second terminal
+cd frontend
+npm install
+npm run dev
 ```
 
----
+## Project structure
 
-## �🛡 Security & Privacy
-- **JWT Auth**: All dashboard endpoints are secured with JSON Web Tokens.
-- **CORS**: Configurable cross-origin resource sharing.
-- **Data Scrubbing**: The tracker can be configured to ignore specific input fields to protect PII (Personally Identifiable Information).
+```text
+backend/    Express API and Prisma schema
+frontend/   Next.js dashboard
+tracker/    JavaScript tracking script
+```
 
----
+## Contributing
 
-## 📄 License
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+Issues and pull requests are welcome.
 
----
+## License
 
-## 🤝 Contributing
-Contributions are welcome! Please open an issue or submit a pull request for any improvements or new features.
+[MIT](LICENSE)
 
----
+## About the author
 
-**Built with ❤️ for the Open Source Community.**
+Built by [Souptik Guha Roy](https://github.com/sentu1993), AI engineer and technical virtual assistant. See more work at [souptik.site](https://souptik.site).
